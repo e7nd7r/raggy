@@ -1,0 +1,43 @@
+[package]
+name = "raggy"
+version = "0.1.0"
+edition = "2021"
+description = "Embeddings and vector search library for Rust"
+license = "MIT"
+repository = "https://github.com/e7nd7r/raggy"
+
+[lib]
+name = "raggy"
+path = "src/lib.rs"
+
+[features]
+default = ["sqlite", "fastembed"]
+
+# Vector database backends
+sqlite = ["dep:rusqlite", "dep:sqlite-vec"]
+
+# Embedding providers
+fastembed = ["dep:fastembed"]
+ollama = ["dep:reqwest"]
+voyage = ["dep:reqwest"]
+
+[dependencies]
+# Core
+color-eyre = "0.6"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2"
+
+# SQLite backend (optional)
+rusqlite = { version = "0.33", features = ["bundled"], optional = true }
+sqlite-vec = { version = "0.1", optional = true }
+
+# FastEmbed provider (optional)
+fastembed = { version = "5", optional = true }
+
+# HTTP-based providers (optional)
+reqwest = { version = "0.12", features = ["json"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+[dev-dependencies]
+tempfile = "3"
