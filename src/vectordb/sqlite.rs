@@ -16,14 +16,15 @@ impl SqliteBackend {
     /// Create a new SQLite backend connection.
     pub fn new(path: &str) -> Result<Self> {
         // Register sqlite-vec as an auto-loaded extension
+        // Use c_char for cross-platform compatibility (i8 on x86_64 Linux, u8 on ARM64)
         unsafe {
             sqlite3_auto_extension(Some(std::mem::transmute::<
                 *const (),
                 unsafe extern "C" fn(
                     *mut rusqlite::ffi::sqlite3,
-                    *mut *mut i8,
+                    *mut *mut std::os::raw::c_char,
                     *const rusqlite::ffi::sqlite3_api_routines,
-                ) -> i32,
+                ) -> std::os::raw::c_int,
             >(
                 sqlite_vec::sqlite3_vec_init as *const ()
             )));
